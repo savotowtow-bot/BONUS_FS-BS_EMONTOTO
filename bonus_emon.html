@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-System Pro - Final Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .hidden { display: none; }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 pb-20">
+
+    <div id="loginSection" class="fixed inset-0 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center z-[999]">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md border border-slate-200">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-black text-indigo-900 tracking-tighter italic">BONUS FS & BS<span class="text-indigo-500"> LOGIN</span></h2>
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mt-2">Dashboard Management EMONTOTO</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Username</label>
+                    <input type="text" id="loginUser" placeholder="Masukkan Username..." class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 ring-indigo-500 font-bold text-slate-700">
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Password</label>
+                    <input type="password" id="loginPass" placeholder="••••••••" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 ring-indigo-500 font-bold text-slate-700">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-indigo-600 text-white p-4 rounded-2xl font-black uppercase tracking-tighter hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all active:scale-95">Masuk Ke Dashboard</button>
+                <p id="loginError" class="text-red-500 text-[10px] font-black text-center hidden uppercase tracking-widest mt-4 underline">Username atau Password salah!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainDashboard" style="display: none;">
+        <div class="container mx-auto px-4 pt-6 flex justify-end">
+            <button onclick="logout()" class="bg-red-50 text-red-500 text-[10px] font-black px-4 py-2 rounded-lg hover:bg-red-500 hover:text-white transition-all uppercase">Logout</button>
+        </div>
+
+        <div class="container mx-auto p-4 lg:p-8">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-10 gap-6">
+                <div class="flex flex-col md:flex-row md:items-center gap-6">
+                    <div>
+                        <h1 class="text-4xl font-extrabold tracking-tighter text-indigo-900 uppercase">BONUS FS & BS<span class="text-indigo-500 font-light"> EMONTOTO</span></h1>
+                        <p class="text-slate-500 text-sm font-medium italic">Dashboard Management BONUS EMONTOTO</p>
+                    </div>
+                    <div class="bg-indigo-900 text-white px-6 py-3 rounded-2xl shadow-lg border-b-4 border-indigo-500 min-w-[200px]">
+                        <div id="liveClock" class="text-2xl font-black tracking-widest leading-none">00:00:00</div>
+                        <div id="liveDate" class="text-[10px] font-bold uppercase tracking-tighter opacity-80 mt-1">Memuat...</div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-indigo-500 min-w-[180px]">
+                        <p class="text-[10px] font-black text-slate-400 uppercase">Statistik Periode</p>
+                        <p id="statHariIni" class="text-xl font-black text-indigo-600">Rp 0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-emerald-500 min-w-[180px]">
+                        <p class="text-[10px] font-black text-slate-400 uppercase">Total Keseluruhan</p>
+                        <p id="statTotal" class="text-xl font-black text-emerald-600">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl p-8 mb-10 border border-slate-100 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-indigo-600"></div>
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">Input Antrean Baru</h2>
+                    <span class="text-[9px] font-bold bg-rose-100 text-rose-600 px-2 py-1 rounded-lg italic uppercase">Min. Win Rp 450rb | Max. Bonus Rp 400rb</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase ml-1">User ID</label>
+                        <input type="text" id="inputUserId" oninput="cekStatusUser()" placeholder="ID..." class="w-full bg-slate-50 border-none rounded-2xl p-3 focus:ring-2 focus:ring-indigo-500 font-semibold uppercase">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Jenis Bonus</label>
+                        <select id="inputKategori" onchange="toggleKalkulator(); cekStatusUser();" class="w-full bg-slate-50 border-none rounded-2xl p-3 font-bold text-indigo-700 appearance-none">
+                            <option value="FREESPIN">BONUS FREESPIN</option>
+                            <option value="BUYSPIN">BONUS BUYSPIN</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase ml-1 italic">Win</label>
+                        <input type="number" id="inputWin" oninput="hitungBonus()" placeholder="0" class="w-full bg-slate-50 border-none rounded-2xl p-3 focus:ring-2 focus:ring-blue-500 font-bold text-blue-600">
+                    </div>
+                    <div id="containerModal" class="space-y-2 hidden">
+                        <label class="text-[10px] font-black text-rose-500 uppercase ml-1 italic">Modal Buy</label>
+                        <input type="number" id="inputModal" oninput="hitungBonus()" placeholder="0" class="w-full bg-slate-50 border-none rounded-2xl p-3 focus:ring-2 focus:ring-rose-500 font-bold text-rose-600">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Bonus</label>
+                        <input type="text" id="inputNominal" readonly value="0" class="w-full bg-indigo-50 border-none rounded-2xl p-3 font-black text-indigo-900">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase ml-1">Petugas</label>
+                        <div class="flex gap-2">
+                            <select id="inputProsesBy" class="flex-1 bg-slate-50 border-none rounded-2xl p-3 font-bold text-slate-600"></select>
+                            <button onclick="tambahPetugas()" class="bg-indigo-100 text-indigo-600 w-10 h-[48px] rounded-2xl font-black text-xl hover:bg-indigo-200">+</button>
+                            <button onclick="hapusPetugas()" class="bg-rose-50 text-rose-600 w-10 h-[48px] rounded-2xl font-black text-xl hover:bg-rose-100">-</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="userWarning" class="mt-4 hidden">
+                    <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-2xl text-[11px] font-bold">
+                        ⚠️ <span id="warningMessage"></span>
+                    </div>
+                </div>
+
+                <button onclick="submitKeWaiting()" id="btnSubmit" class="w-full mt-8 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-4 rounded-2xl shadow-lg transition-all uppercase text-sm tracking-widest disabled:bg-slate-300">
+                    Kirim ke Waiting List
+                </button>
+            </div>
+
+            <div class="mb-12">
+                <h2 class="text-xl font-extrabold text-slate-800 tracking-tight uppercase mb-6 flex items-center gap-3">
+                    <span class="p-2 bg-amber-100 rounded-lg text-amber-600 text-sm">⏳</span> Waiting List
+                </h2>
+                <div class="bg-white rounded-[2rem] shadow-xl overflow-x-auto border border-slate-100">
+                    <table class="w-full text-left text-xs min-w-[600px]">
+                        <thead class="bg-slate-50 border-b text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <tr>
+                                <th class="px-8 py-5">User ID</th>
+                                <th class="px-8 py-5">Bonus</th>
+                                <th class="px-8 py-5 text-center">Nominal</th>
+                                <th class="px-8 py-5 text-center">Petugas</th>
+                                <th class="px-8 py-5 text-center">Keputusan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waitingListBody" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <h2 class="text-xl font-extrabold text-slate-800 tracking-tight uppercase flex items-center gap-3">
+                        <span class="p-2 bg-emerald-100 rounded-lg text-emerald-600 text-sm">✅</span> Histori & Filter
+                    </h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                        <input type="date" id="filterTanggal" class="text-[10px] font-bold text-indigo-600 bg-slate-50 p-2 rounded-lg">
+                        <select id="filterBonus" class="text-[10px] font-bold text-indigo-600 bg-slate-50 p-2 rounded-lg">
+                            <option value="">Semua Bonus</option>
+                            <option value="FREESPIN">Freespin</option>
+                            <option value="BUYSPIN">Buyspin</option>
+                        </select>
+                        <select id="filterStaff" class="text-[10px] font-bold text-indigo-600 bg-slate-50 p-2 rounded-lg">
+                            <option value="">Semua Staff</option>
+                        </select>
+                        <button onclick="loadAllData()" class="bg-indigo-600 text-white text-[10px] font-black rounded-lg py-2 uppercase hover:bg-indigo-700">Terapkan Filter</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-x-auto border border-slate-100">
+                    <table class="w-full text-left text-xs min-w-[800px]">
+                        <thead class="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b">
+                            <tr>
+                                <th class="px-8 py-5">Waktu / Tanggal</th>
+                                <th class="px-8 py-5">User ID</th>
+                                <th class="px-8 py-5">Kategori</th>
+                                <th class="px-8 py-5 text-center">Nominal</th>
+                                <th class="px-8 py-5 text-center">Staff</th>
+                                <th class="px-8 py-5 text-center">Status/Alasan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI SUPABASE ---
+        const SUPABASE_URL = 'https://rnkdzrqwnavnavhhexzg.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_1mInjJsf632nH9vdbelHCQ_4l9WPnqw';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let daftarPetugas = JSON.parse(localStorage.getItem('petugas_list')) || ['Yanwar', 'Han'];
+
+        // --- UTILS ---
+        function getLocalDate() {
+            const now = new Date();
+            // Format YYYY-MM-DD sesuai zona Jakarta
+            return now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').innerText = now.toLocaleTimeString('id-ID', { hour12: false, timeZone: 'Asia/Jakarta' });
+            document.getElementById('liveDate').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Jakarta' });
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // --- AUTH ---
+        async function handleLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            const errorMsg = document.getElementById('loginError');
+
+            const { data, error } = await supabaseClient
+                .from('users')
+                .select('*')
+                .eq('username', user)
+                .eq('password', pass)
+                .single();
+
+            if (error || !data) {
+                errorMsg.classList.remove('hidden');
+                errorMsg.innerText = "Username atau Password Salah!";
+                return;
+            }
+
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('currentUser', data.nama_lengkap);
+            initDashboard();
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('currentUser');
+            location.reload();
+        }
+
+        function initDashboard() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('mainDashboard').style.display = 'block';
+            refreshPetugasDropdown();
+            
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                document.getElementById('inputProsesBy').value = currentUser;
+            }
+
+            // Set default filter tanggal ke hari ini saat pertama buka (WIB)
+            document.getElementById('filterTanggal').value = getLocalDate();
+            loadAllData();
+        }
+
+        // --- DATA MANAGEMENT ---
+        function refreshPetugasDropdown() {
+            const options = daftarPetugas.map(p => `<option value="${p}">${p}</option>`).join('');
+            document.getElementById('inputProsesBy').innerHTML = options;
+            document.getElementById('filterStaff').innerHTML = `<option value="">Semua Staff</option>` + options;
+        }
+
+        async function loadAllData() {
+            const filterTgl = document.getElementById('filterTanggal').value;
+            const filterBns = document.getElementById('filterBonus').value;
+            const filterStf = document.getElementById('filterStaff').value;
+            
+            const tglTarget = filterTgl || getLocalDate();
+
+            // Load semua data dari DB
+            let query = supabaseClient.from('master_data').select('*').order('created_at', { ascending: false });
+
+            const { data, error } = await query;
+            if (error) return console.error(error);
+
+            const waitingBody = document.getElementById('waitingListBody');
+            const historyBody = document.getElementById('historyTableBody');
+            waitingBody.innerHTML = ''; 
+            historyBody.innerHTML = '';
+            
+            let totalPeriode = 0; 
+            let totalGlobal = 0;
+
+            data.forEach(item => {
+                const dateObj = new Date(item.created_at);
+                
+                // Konversi tanggal dan jam ke WIB
+                const itemDateLocal = dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+                const jamWIB = dateObj.toLocaleTimeString('id-ID', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    timeZone: 'Asia/Jakarta' 
+                });
+                
+                const tampilanWaktuLengkap = `${jamWIB} / ${itemDateLocal}`;
+
+                // Hitung Statistik (Global & Periode)
+                if (item.status === 'Selesai') {
+                    totalGlobal += item.nominal;
+                    if (itemDateLocal === tglTarget) {
+                        totalPeriode += item.nominal;
+                    }
+                }
+
+                // Filter logika untuk tampilan tabel
+                const matchBonus = !filterBns || item.keterangan === filterBns;
+                const matchStaff = !filterStf || item.proses_by === filterStf;
+                const matchTanggal = !filterTgl || itemDateLocal === filterTgl;
+
+                if (item.status === 'Pending') {
+                    waitingBody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-8 py-5 font-black uppercase text-indigo-900">${item.userid}</td>
+                            <td class="px-8 py-5 font-bold text-slate-400 text-[10px] uppercase">${item.keterangan}</td>
+                            <td class="px-8 py-5 text-center font-bold">Rp ${item.nominal.toLocaleString('id-ID')}</td>
+                            <td class="px-8 py-5 text-center font-bold text-indigo-400 text-[10px] uppercase">${item.proses_by}</td>
+                            <td class="px-8 py-5 text-center">
+                                <button onclick="approveData(${item.id})" class="bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase shadow-sm hover:bg-emerald-600">Approve</button>
+                                <button onclick="rejectData(${item.id})" class="bg-rose-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ml-1 shadow-sm hover:bg-rose-600">Reject</button>
+                            </td>
+                        </tr>`;
+                } else if (matchBonus && matchStaff && matchTanggal) {
+                    const color = item.status === 'Selesai' ? 'text-emerald-500' : 'text-rose-500';
+                    historyBody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-8 py-5 font-bold text-indigo-600 font-mono italic text-[10px]">${tampilanWaktuLengkap}</td>
+                            <td class="px-8 py-5 font-black uppercase">${item.userid}</td>
+                            <td class="px-8 py-5 text-slate-400 text-[10px] font-bold uppercase">${item.keterangan}</td>
+                            <td class="px-8 py-5 text-center font-bold">Rp ${item.nominal.toLocaleString('id-ID')}</td>
+                            <td class="px-8 py-5 text-center font-bold text-indigo-300 text-[10px] uppercase">${item.proses_by}</td>
+                            <td class="px-8 py-5 text-center font-black text-[9px] ${color}">${item.status === 'Selesai' ? 'BERHASIL' : 'REJECT: ' + (item.alasan_reject || '-')}</td>
+                        </tr>`;
+                }
+            });
+
+            document.getElementById('statHariIni').innerText = `Rp ${totalPeriode.toLocaleString('id-ID')}`;
+            document.getElementById('statTotal').innerText = `Rp ${totalGlobal.toLocaleString('id-ID')}`;
+            if (!waitingBody.innerHTML) waitingBody.innerHTML = `<tr><td colspan="5" class="px-8 py-10 text-center text-slate-300 italic font-medium">Tidak ada antrean tertunda...</td></tr>`;
+        }
+
+        // --- LOGIKA FORM ---
+        function hitungBonus() {
+            const kat = document.getElementById('inputKategori').value;
+            const win = parseFloat(document.getElementById('inputWin').value) || 0;
+            const mod = parseFloat(document.getElementById('inputModal').value) || 0;
+            const out = document.getElementById('inputNominal');
+            const btn = document.getElementById('btnSubmit');
+
+            if (win > 0 && win < 450000) {
+                out.value = "MIN. WIN 450K";
+                out.classList.add('text-rose-500', 'shake');
+                btn.disabled = true;
+                return;
+            }
+
+            out.classList.remove('text-rose-500', 'shake');
+            btn.disabled = false;
+
+            let res = 0;
+            if (kat === 'FREESPIN') {
+                res = win * 0.2;
+            } else {
+                res = (win > mod) ? (win - mod) * 0.25 : 0;
+            }
+
+            if (res > 400000) res = 400000;
+            out.value = Math.floor(res);
+        }
+
+        async function cekStatusUser() {
+            const uid = document.getElementById('inputUserId').value.toUpperCase().trim();
+            const currentKat = document.getElementById('inputKategori').value;
+            if (uid.length < 3) return;
+
+            const tgl = getLocalDate(); 
+            const { data } = await supabaseClient.from('master_data')
+                .select('keterangan, status, created_at')
+                .eq('userid', uid);
+
+            const warn = document.getElementById('userWarning');
+            const btn = document.getElementById('btnSubmit');
+
+            const dataHariIni = (data || []).filter(item => {
+                return new Date(item.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) === tgl;
+            });
+
+            if (dataHariIni.length > 0) {
+                const sudahKlaim = dataHariIni.filter(d => d.status !== 'Ditolak').map(d => d.keterangan);
+                warn.classList.remove('hidden');
+                if (sudahKlaim.includes(currentKat)) {
+                    document.getElementById('warningMessage').innerText = `USER ${uid} SUDAH KLAIM ${currentKat} HARI INI! (TERKUNCI)`;
+                    btn.disabled = true;
+                } else {
+                    document.getElementById('warningMessage').innerText = `INFO: User ${uid} sudah klaim hari ini: ${sudahKlaim.join(', ')}.`;
+                    btn.disabled = false;
+                }
+            } else { 
+                warn.classList.add('hidden'); 
+                btn.disabled = false; 
+            }
+            hitungBonus();
+        }
+
+        async function submitKeWaiting() {
+            const uid = document.getElementById('inputUserId').value.toUpperCase().trim();
+            const nom = parseInt(document.getElementById('inputNominal').value);
+            const win = parseFloat(document.getElementById('inputWin').value);
+            
+            if (!uid || isNaN(nom) || (win > 0 && win < 450000)) { 
+                alert("Validasi Gagal: Cek User ID dan Minimal Win (450rb)!"); 
+                return; 
+            }
+
+            const { error } = await supabaseClient.from('master_data').insert([{
+                userid: uid, 
+                nominal: nom, 
+                keterangan: document.getElementById('inputKategori').value,
+                proses_by: document.getElementById('inputProsesBy').value, 
+                status: 'Pending'
+            }]);
+            
+            if (!error) { resetForm(); loadAllData(); }
+            else { console.error(error); alert("Gagal mengirim data!"); }
+        }
+
+        async function approveData(id) {
+            const { error } = await supabaseClient.from('master_data').update({ status: 'Selesai' }).eq('id', id);
+            if (!error) loadAllData();
+        }
+
+        async function rejectData(id) {
+            const alasan = prompt("Alasan Reject:");
+            if (alasan === null) return;
+            const { error } = await supabaseClient.from('master_data').update({ status: 'Ditolak', alasan_reject: alasan }).eq('id', id);
+            if (!error) loadAllData();
+        }
+
+        function toggleKalkulator() {
+            document.getElementById('containerModal').classList.toggle('hidden', document.getElementById('inputKategori').value !== 'BUYSPIN');
+            hitungBonus();
+        }
+
+        function resetForm() {
+            document.getElementById('inputUserId').value = '';
+            document.getElementById('inputWin').value = '';
+            document.getElementById('inputModal').value = '';
+            document.getElementById('inputNominal').value = '0';
+            document.getElementById('userWarning').classList.add('hidden');
+        }
+
+        function tambahPetugas() { 
+            const n = prompt("Nama Petugas Baru:"); 
+            if(n){ 
+                daftarPetugas.push(n.trim()); 
+                savePetugas();  
+            } 
+        }
+        function hapusPetugas() { 
+            const v = document.getElementById('inputProsesBy').value; 
+            if(confirm(`Hapus ${v} dari daftar petugas?`)){ 
+                daftarPetugas = daftarPetugas.filter(p=>p!==v); 
+                savePetugas(); 
+            } 
+        }
+        function savePetugas() { 
+            localStorage.setItem('petugas_list', JSON.stringify(daftarPetugas)); 
+            refreshPetugasDropdown(); 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                initDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
